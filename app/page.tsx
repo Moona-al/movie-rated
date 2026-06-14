@@ -1,65 +1,143 @@
-import Image from "next/image";
+import React from "react";
+import Link from "next/link";
+import { ChevronRight, TrendingUp, Award, Users, BookOpen } from "lucide-react";
+import HeroCarousel from "@/components/HeroCarousel";
+import MovieCard from "@/components/MovieCard";
+import ArticleCard from "@/components/ArticleCard";
+import ActorCard from "@/components/ActorCard";
+import { getTrendingMovies, getTopRatedMovies, getPopularActors } from "@/services/tmdb";
+import { getArticles } from "@/services/articles";
 
-export default function Home() {
+export const revalidate = 3600; // Cache page for 1 hour
+
+export default async function Home() {
+  // Concurrently fetch all server-side data
+  const [trendingMovies, topRatedMovies, popularActors, articles] = await Promise.all([
+    getTrendingMovies(),
+    getTopRatedMovies(),
+    getPopularActors(1),
+    getArticles(),
+  ]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="flex flex-col w-full pb-16">
+      {/* 1. Hero Spotlight Section */}
+      <section className="w-full">
+        <HeroCarousel movies={trendingMovies} />
+      </section>
+
+      {/* Main Grid Sections */}
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-16">
+        
+        {/* 2. Trending Movies Section */}
+        <section className="space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800/60">
+            <div>
+              <h2 className="text-heading text-xl sm:text-2xl font-extrabold tracking-tight flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                Trending Movies
+              </h2>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                The most watched films on PeaceVerse today
+              </p>
+            </div>
+            <Link
+              href="/movies"
+              className="flex items-center text-xs font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              See All Movies
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+          
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+            {trendingMovies.slice(0, 8).map((movie) => (
+              <MovieCard key={movie.id} movie={movie} />
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Latest Editorial Articles Section */}
+        <section className="space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800/60">
+            <div>
+              <h2 className="text-heading text-xl sm:text-2xl font-extrabold tracking-tight flex items-center gap-2">
+                <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                Latest Editorial Reviews
+              </h2>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                Deep-dives, visual reviews, and analysis from our film critics
+              </p>
+            </div>
+            <Link
+              href="/articles"
+              className="flex items-center text-xs font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+              See All Reviews
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {articles.length > 0 && (
+            <div className="space-y-8">
+              {/* Featured article takes full width */}
+              <ArticleCard article={articles[0]} featured={true} />
+
+              {/* Remaining grid of reviews */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {articles.slice(1, 4).map((article) => (
+                  <ArticleCard key={article.slug} article={article} />
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* 4. Top Rated Movies Section (Horizontal Scroll) */}
+        <section className="space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800/60">
+            <div>
+              <h2 className="text-heading text-xl sm:text-2xl font-extrabold tracking-tight flex items-center gap-2">
+                <Award className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                Top Rated Cinema
+              </h2>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                Highest-rated cinematic achievements in film history
+              </p>
+            </div>
+          </div>
+          
+          <div className="flex w-full gap-6 overflow-x-auto pb-4 scrollbar-thin snap-x snap-mandatory">
+            {topRatedMovies.slice(0, 10).map((movie) => (
+              <div key={movie.id} className="w-44 sm:w-52 flex-shrink-0 snap-start">
+                <MovieCard movie={movie} />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. Popular Actors Section */}
+        <section className="space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800/60">
+            <div>
+              <h2 className="text-heading text-xl sm:text-2xl font-extrabold tracking-tight flex items-center gap-2">
+                <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                Popular Actors
+              </h2>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                Trending directors and cast members around the world
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6">
+            {popularActors.slice(0, 5).map((actor) => (
+              <ActorCard key={actor.id} actor={actor} />
+            ))}
+          </div>
+        </section>
+
+      </div>
     </div>
   );
 }
